@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -25,3 +26,29 @@ jobs:
           name: FishPreview
           path: dist
           if-no-files-found: error
+
+  # Pushing a tag like v1.2.0 publishes that version as a release.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: FishPreview
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(jq -r .Version FishPreview/manifest.json)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in manifest.json"
+            exit 1
+          fi
+          zip -r "FishPreview-$version.zip" FishPreview
+          gh release create "$GITHUB_REF_NAME" "FishPreview-$version.zip" --verify-tag --generate-notes \
+            --notes "Unzip into your game's \`Mods\` folder. Needs SMAPI."

@@ -22,15 +22,11 @@ You can play with people who don't have the mod, they just won't see any of this
 
 ## Install
 
-You'll need Stardew Valley 1.6.15 or newer, [SMAPI](https://smapi.io) 4.1.10 or newer, and the [.NET SDK](https://dotnet.microsoft.com/download).
+You'll need Stardew Valley 1.6.15 or newer and [SMAPI](https://smapi.io) 4.1.10 or newer.
 
-```sh
-git clone https://github.com/logixism/stardew-fish-preview
-cd stardew-fish-preview
-dotnet build -c Release
-```
+Download the zip from the [latest release](https://github.com/logixism/stardew-fish-preview/releases/latest) and unzip it into your game's `Mods` folder.
 
-The build copies the mod into your game's `Mods` folder.
+To build it yourself, install the [.NET SDK](https://dotnet.microsoft.com/download) and run `dotnet build -c Release` in a copy of this repo. That also puts the mod in your `Mods` folder.
 
 ## Credits
 
