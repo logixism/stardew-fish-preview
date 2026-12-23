@@ -1,0 +1,27 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Adds API-only copies of the game and SMAPI assemblies, so the build doesn't need the game.
+      - uses: Pathoschild/SMAPI-ModBuildWorkflow/add-build-environment@v1
+
+      - run: dotnet build -c Release -p:GameModsPath="$PWD/dist" -p:EnableModZip=false
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FishPreview
+          path: dist
+          if-no-files-found: error
