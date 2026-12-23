@@ -61,13 +61,46 @@ internal sealed class ModEntry : Mod
     {
         this.config = helper.ReadConfig<ModConfig>();
 
-        helper.Events.Display.MenuChanged += this.OnMenuChanged;
+        helper.Events.GameLoop.GameLaunched += this.OnGameLaunched;
         helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
+        helper.Events.Display.MenuChanged += this.OnMenuChanged;
+        helper.Events.Display.RenderedActiveMenu += this.OnRenderedActiveMenu;
+        helper.Events.Multiplayer.ModMessageReceived += this.OnModMessageReceived;
+    }
 
-        if (this.config.ShowFishPreview)
-            helper.Events.Display.RenderedActiveMenu += this.OnRenderedActiveMenu;
-        if (this.config.ShowOthersLostFish)
-            helper.Events.Multiplayer.ModMessageReceived += this.OnModMessageReceived;
+    /// <summary>Add the settings to Generic Mod Config Menu, if it's installed.</summary>
+    private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
+    {
+        var menu = this.Helper.ModRegistry.GetApi<IGenericModConfigMenuApi>("spacechase0.GenericModConfigMenu");
+        if (menu is null)
+            return;
+
+        menu.Register(
+            this.ModManifest,
+            reset: () => this.config = new ModConfig(),
+            save: () => this.Helper.WriteConfig(this.config)
+        );
+        menu.AddBoolOption(
+            this.ModManifest,
+            getValue: () => this.config.ShowFishPreview,
+            setValue: value => this.config.ShowFishPreview = value,
+            name: () => "Fish preview",
+            tooltip: () => "Show the fish on your hook next to the fishing bar."
+        );
+        menu.AddBoolOption(
+            this.ModManifest,
+            getValue: () => this.config.ShowYourOwnLostFish,
+            setValue: value => this.config.ShowYourOwnLostFish = value,
+            name: () => "Your lost fish",
+            tooltip: () => "Show the fish floating away when you lose it."
+        );
+        menu.AddBoolOption(
+            this.ModManifest,
+            getValue: () => this.config.ShowOthersLostFish,
+            setValue: value => this.config.ShowOthersLostFish = value,
+            name: () => "Other players' lost fish",
+            tooltip: () => "Show the fish floating away when another player in the same area loses it."
+        );
     }
 
     private void OnMenuChanged(object? sender, MenuChangedEventArgs e)
@@ -102,7 +135,7 @@ internal sealed class ModEntry : Mod
 
     private void OnModMessageReceived(object? sender, ModMessageReceivedEventArgs e)
     {
-        if (e.FromModID != this.ModManifest.UniqueID || e.Type != LostFishMessage)
+        if (!this.config.ShowOthersLostFish || e.FromModID != this.ModManifest.UniqueID || e.Type != LostFishMessage)
             return;
 
         if (Game1.GetPlayer(e.FromPlayerID, onlyOnline: true) is { } angler)
@@ -138,6 +171,9 @@ internal sealed class ModEntry : Mod
 
     private void OnRenderedActiveMenu(object? sender, RenderedActiveMenuEventArgs e)
     {
+        if (!this.config.ShowFishPreview)
+            return;
+
         // Like the vanilla bar's own contents, only draw once the bar is fully open.
         if (Game1.activeClickableMenu is not BobberBar { scale: 1f } bar)
             return;

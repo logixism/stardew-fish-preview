@@ -1,7 +1,7 @@
 {
   "Name": "Fish Preview",
   "Author": "logix",
-  "Version": "1.1.0",
+  "Version": "1.2.0",
   "Description": "Shows the fish on your hook beside the fishing bar, and shows it floating away if you or a nearby player loses it. Fish you've never caught appear as a question mark.",
   "UniqueID": "logix.FishPreview",
   "EntryDll": "FishPreview.dll",

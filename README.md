@@ -8,7 +8,7 @@ Anyone nearby with the mod sees your lost fish too. Fish you've never caught sho
 
 ## Settings
 
-Launch the game once to create `config.json` in the mod's folder, and restart after changing it. Everything is on by default and only affects your own screen.
+If you have [Generic Mod Config Menu](https://www.nexusmods.com/stardewvalley/mods/5098), you can change these in-game. Otherwise, launch the game once to create `config.json` in the mod's folder, and restart after changing it. Everything is on by default and only affects your own screen.
 
 | Setting | What it shows |
 |---|---|
